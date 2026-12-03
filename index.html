@@ -1,227 +1,198 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-state="question">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fois deux</title>
+<title>Gay ou hétéro ?</title>
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #f2f4f6;
-    --surface: #ffffff;
-    --text: #1c232c;
-    --muted: #6d7682;
-    --line: #e1e5ea;
-    --accent: #2b6d68;
-    --accent-soft: #e4f0ee;
-    --danger: #b4443c;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121519;
-      --surface: #1a1e24;
-      --text: #e5e8ec;
-      --muted: #8b939e;
-      --line: #2a3038;
-      --accent: #74c2b9;
-      --accent-soft: #1d302e;
-      --danger: #e0786f;
-    }
+    color-scheme: light;
+    --paper: #ffffff;
+    --ink: #000000;
+    --quiet: #6f6f6f;
+    --focus: #2f5bff;
+    --edge: clamp(20px, 8vw, 120px);
+    --meme: min(100vw - 28px, 62vh, 640px);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     min-height: 100vh;
-    padding: 64px 20px;
-    display: flex;
-    justify-content: center;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "ITC Avant Garde Gothic", "Century Gothic", "URW Gothic", "Avenir Next", Avenir, Futura, Jost, Poppins, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  main { width: 100%; max-width: 760px; }
-  h1 { margin: 0 0 6px; font-size: 1.75rem; font-weight: 650; letter-spacing: -0.02em; }
-  .intro { margin: 0 0 28px; color: var(--muted); }
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 6px 20px 18px;
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+  /* La question, en haut à gauche : le bas de l'écran reste vide jusqu'à la réponse. */
+  main { padding: clamp(28px, 11vh, 120px) var(--edge) 0; }
+  h1 {
+    margin: 0;
+    max-width: 17ch;
+    font-size: clamp(2.2rem, min(7.2vw, 11vh), 5.4rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
-  .head, .row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 64px 32px;
-    grid-template-areas: "in out kind del";
-    gap: 12px;
-    align-items: center;
-  }
-  .head {
-    padding: 14px 0 10px;
-    font-size: .75rem;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .row { padding: 10px 0; border-top: 1px solid var(--line); }
-  .row input { grid-area: in; }
-  .row output { grid-area: out; }
-  .row .kind { grid-area: kind; }
-  .row .remove { grid-area: del; }
-  input {
-    width: 100%;
-    min-width: 0;
-    padding: 10px 12px;
-    font: inherit;
-    color: inherit;
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    transition: border-color .15s, box-shadow .15s;
-  }
-  input::placeholder { color: var(--muted); }
-  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  output {
-    display: block;
-    min-height: 46px;
-    padding: 10px 12px;
-    border-radius: 9px;
-    background: var(--accent-soft);
-    font-variant-numeric: tabular-nums;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  output:empty::before { content: "—"; color: var(--muted); }
-  .kind { font-size: .8rem; color: var(--muted); }
-  .remove {
-    width: 32px;
-    height: 32px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--muted);
-    font-size: 1.15rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .remove:hover, .remove:focus-visible { color: var(--danger); background: var(--bg); outline: none; }
-  .actions {
+  .choices {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
-    margin-top: 14px;
+    margin-top: clamp(24px, 4.5vh, 44px);
   }
-  .add {
-    padding: 9px 16px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: transparent;
-    color: var(--accent);
+  .choices button {
+    padding: .75em 1.8em;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
     font: inherit;
-    font-weight: 600;
-    white-space: nowrap;
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .choices button:hover,
+  .choices button:focus-visible { background: var(--ink); color: var(--paper); }
+  .again {
+    margin-top: clamp(24px, 4.5vh, 44px);
+    padding: .4em 0;
+    border: 0;
+    background: none;
+    color: var(--quiet);
+    font: inherit;
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    text-decoration: underline;
+    text-underline-offset: .25em;
     cursor: pointer;
   }
-  .add:hover, .add:focus-visible { border-color: var(--accent); outline: none; }
-  .hint { font-size: .85rem; color: var(--muted); }
-  @media (max-width: 600px) {
-    body { padding: 32px 14px; }
-    .head, .hint { display: none; }
-    .panel { padding-top: 10px; }
-    .row:first-child { border-top: 0; }
-    .row {
-      grid-template-columns: minmax(0, 1fr) 32px;
-      grid-template-areas: "in del" "out out" "kind kind";
-      gap: 8px;
-    }
+  .again:hover { color: var(--ink); }
+
+  /* La réponse : même composition que le mème, le visage en bas, le mot en haut à droite. */
+  .meme {
+    position: fixed;
+    right: min(var(--edge), (100vw - var(--meme)) / 2);
+    bottom: 0;
+    width: var(--meme);
+    aspect-ratio: 471 / 341;
+    container-type: inline-size;
+    visibility: hidden;
+  }
+  [data-state="answer"] .meme { visibility: visible; }
+  .face {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 84.3%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .face:focus-visible { outline-offset: -3px; }
+  .face img { display: block; width: 100%; height: auto; }
+  .word {
+    position: absolute;
+    top: -.2em;
+    right: .6cqw;
+    z-index: 1; /* passe devant le fond blanc de l'image */
+    pointer-events: none;
+    margin: 0;
+    font-size: 16cqw;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  [data-state="answer"] .face { animation: rise .45s cubic-bezier(.16, 1, .3, 1) both; }
+  [data-state="answer"] .word { animation: pop .3s .2s cubic-bezier(.2, .9, .3, 1.5) both; }
+  @keyframes rise { from { transform: translateY(102%); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.6); } }
+  @media (prefers-reduced-motion: reduce) {
+    [data-state="answer"] .face,
+    [data-state="answer"] .word { animation: none; }
   }
 </style>
 </head>
 <body>
 <main>
-  <h1>Fois deux</h1>
-  <p class="intro">Chaque entrée est multipliée par deux : un nombre est doublé, un texte est répété.</p>
-  <section class="panel">
-    <div class="head" aria-hidden="true"><span>Entrée</span><span>Résultat</span></div>
-    <div id="list"></div>
-    <div class="actions">
-      <button type="button" class="add" id="add">+ Ajouter une entrée</button>
-      <span class="hint">Touche Entrée : ligne suivante</span>
-    </div>
-  </section>
+  <h1>Est-ce que tu es gay ou hétéro&#8239;?</h1>
+  <div class="choices" id="choices">
+    <button type="button">Gay</button>
+    <button type="button">Hétéro</button>
+  </div>
+  <button type="button" class="again" id="again" hidden>Reposer la question</button>
 </main>
+
+<div class="meme">
+  <p class="word" id="word" role="status"></p>
+  <button type="button" class="face" id="face" aria-label="Réécouter le son">
+    <img src="karine.webp" width="397" height="316" alt="Karine Le Marchand">
+  </button>
+</div>
+
 <script>
-  // Nombre : signe facultatif, milliers séparés par des espaces facultatifs, virgule ou point décimal.
-  const NUMBER = /^([+-]?)(\d{1,3}(?:[   ]\d{3})+|\d*)(?:([.,])(\d*))?$/;
-  const SPACE = /[   ]/;
+  const root = document.documentElement;
+  const choices = document.getElementById('choices');
+  const again = document.getElementById('again');
+  const word = document.getElementById('word');
 
-  function double(raw) {
-    const value = raw.trim();
-    if (value === '') return { text: '', kind: '' };
+  // Son du mème : premier fichier trouvé à côté de index.html.
+  // Sans fichier, la voix de synthèse du navigateur prononce le mot.
+  const clipFiles = ['gay.mp3', 'gay.m4a', 'gay.ogg', 'gay.wav'];
+  const clip = new Audio(clipFiles[0]);
+  let clipIndex = 0;
 
-    const m = value.match(NUMBER);
-    if (m && (m[2] !== '' || m[4])) {
-      const [, sign, intRaw, sep, frac = ''] = m;
-      // Calcul exact en entiers (BigInt) : aucune erreur d'arrondi, quelle que soit la taille du nombre.
-      const digits = (intRaw.replace(/\D/g, '') || '0') + frac;
-      const product = (BigInt(digits) * 2n).toString().padStart(frac.length + 1, '0');
-      let intOut = product.slice(0, product.length - frac.length).replace(/^0+(?=\d)/, '');
-      const fracOut = product.slice(product.length - frac.length).replace(/0+$/, '');
-      const group = intRaw.match(SPACE);
-      if (group) intOut = intOut.replace(/\B(?=(\d{3})+(?!\d))/g, group[0]);
-      const negative = sign === '-' && /[1-9]/.test(intOut + fracOut);
-      return { text: (negative ? '-' : '') + intOut + (fracOut ? sep + fracOut : ''), kind: 'nombre' };
-    }
-
-    return { text: raw + raw, kind: 'texte' };
+  function speak() {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance('gay');
+    utterance.lang = 'fr-FR';
+    speechSynthesis.speak(utterance);
   }
 
-  const list = document.getElementById('list');
-
-  function addRow(value = '', focus = false) {
-    const row = document.createElement('div');
-    row.className = 'row';
-    row.innerHTML =
-      '<input type="text" aria-label="Entrée" placeholder="Nombre ou texte" autocomplete="off" spellcheck="false">' +
-      '<output aria-live="polite"></output>' +
-      '<span class="kind"></span>' +
-      '<button type="button" class="remove" aria-label="Supprimer cette entrée" title="Supprimer">×</button>';
-
-    const input = row.querySelector('input');
-    const output = row.querySelector('output');
-    const kind = row.querySelector('.kind');
-    const update = () => {
-      const result = double(input.value);
-      output.textContent = result.text;
-      kind.textContent = result.kind;
-    };
-
-    input.value = value;
-    input.addEventListener('input', update);
-    input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      const next = row.nextElementSibling;
-      if (next) next.querySelector('input').focus();
-      else addRow('', true);
+  function say() {
+    const tried = clipIndex;
+    if (tried >= clipFiles.length) return speak();
+    clip.currentTime = 0;
+    clip.play().catch((error) => {
+      // Fichier absent ou illisible : on essaie le suivant. Un autre appel a pu le faire avant nous.
+      if (error.name !== 'NotSupportedError' || clipIndex !== tried) return;
+      clipIndex += 1;
+      if (clipIndex < clipFiles.length) clip.src = clipFiles[clipIndex];
+      say();
     });
-
-    row.querySelector('.remove').addEventListener('click', () => {
-      const neighbour = row.nextElementSibling || row.previousElementSibling;
-      row.remove();
-      if (neighbour) neighbour.querySelector('input').focus();
-      else addRow('', true);
-    });
-
-    list.appendChild(row);
-    update();
-    if (focus) input.focus();
   }
 
-  document.getElementById('add').addEventListener('click', () => addRow('', true));
-  ['21', '3,5', 'Bonjour'].forEach((value) => addRow(value));
+  function reveal() {
+    root.dataset.state = 'answer';
+    word.textContent = 'gay.';
+    choices.hidden = true;
+    again.hidden = false;
+    again.focus({ preventScroll: true });
+    say();
+  }
+
+  function reset() {
+    root.dataset.state = 'question';
+    word.textContent = '';
+    clip.pause();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    again.hidden = true;
+    choices.hidden = false;
+    choices.querySelector('button').focus({ preventScroll: true });
+  }
+
+  // Les deux boutons mènent à la même réponse.
+  choices.addEventListener('click', (event) => {
+    if (event.target.closest('button')) reveal();
+  });
+  again.addEventListener('click', reset);
+  document.getElementById('face').addEventListener('click', say);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.dataset.state === 'answer') reset();
+  });
 </script>
 </body>
 </html>

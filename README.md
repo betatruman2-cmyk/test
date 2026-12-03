@@ -1,8 +1,9 @@
 # test
 
-**Fois deux** : chaque entrée de texte est multipliée par deux.
+**Gay ou hétéro ?** Une question, deux boutons, une seule réponse.
 
-- Un nombre est doublé : `21` → `42`, `3,5` → `7`, `1 000` → `2 000`. Virgule ou point décimal ; calcul exact, même sur de très grands nombres.
-- Tout autre texte est répété : `abc` → `abcabc`.
+Utilisation : ouvrir `index.html` dans un navigateur. `karine.webp` doit rester dans le même dossier.
 
-Utilisation : ouvrir `index.html` dans un navigateur. Aucune installation, aucune dépendance.
+## Son
+
+Déposer le son du mème à la racine du dépôt, sous le nom `gay.mp3` (`gay.m4a`, `gay.ogg` et `gay.wav` sont aussi reconnus). Sans ce fichier, la voix de synthèse du navigateur prononce le mot.
