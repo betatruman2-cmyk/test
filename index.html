@@ -10,8 +10,6 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#dde8ff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23101b3f'/%3E%3Ctext x='32' y='46' font-family='Arial,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23ffd84a'%3E?%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://www.youtube-nocookie.com">
-<link rel="preconnect" href="https://www.youtube.com">
 <style>
   @font-face {
     font-family: "Bricolage Grotesque";
@@ -123,10 +121,11 @@
     letter-spacing: -0.01em;
   }
   .screen {
+    --ratio: 1.3333; /* largeur / hauteur de la vidéo ; recalculé tout seul pour le fichier du site */
     position: relative;
-    width: min(100%, 880px, (100vh - 230px) * 4 / 3);
-    width: min(100%, 880px, (100dvh - 230px) * 4 / 3);
-    aspect-ratio: 4 / 3;
+    width: min(100%, 880px, (100vh - 230px) * var(--ratio));
+    width: min(100%, 880px, (100dvh - 230px) * var(--ratio));
+    aspect-ratio: var(--ratio);
     border-radius: clamp(14px, 2.6vw, 26px);
     overflow: hidden;
     background: #000;
@@ -135,7 +134,9 @@
     transition: transform .5s cubic-bezier(.16, 1, .3, 1) .1s;
   }
   body[data-state="answer"] .screen { transform: none; }
-  .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .screen iframe,
+  .screen video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .screen video { object-fit: cover; cursor: pointer; }
   .offline {
     position: absolute;
     inset: 0;
@@ -173,7 +174,7 @@
   @media (max-height: 480px) {
     :root { --pad: 14px; }
     .recap { display: none; }
-    .screen { width: min(100%, (100vh - 108px) * 4 / 3); width: min(100%, (100dvh - 108px) * 4 / 3); }
+    .screen { width: min(100%, (100vh - 108px) * var(--ratio)); width: min(100%, (100dvh - 108px) * var(--ratio)); }
     .ask { gap: 22px; }
     h1 { font-size: clamp(1.8rem, 9vh, 3rem); max-width: none; }
     .choices button { padding: .7em .6em; }
@@ -195,10 +196,11 @@
 
 <section class="stage" aria-label="Réponse">
   <p class="recap">Est-ce que tu es gay ou <span class="nowrap">hétéro<span class="mark">?</span></span></p>
-  <div class="screen">
+  <div class="screen" id="screen">
+    <video id="clip" playsinline preload="auto" aria-label="Karine Le Marchand « Gay »" hidden></video>
     <iframe id="player" title="Karine Le Marchand « Gay »"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
     <div class="offline" id="offline" hidden>
       <p>La vidéo se lit seulement sur le site en ligne, pas depuis un fichier ouvert sur l'ordinateur.</p>
       <a href="https://www.youtube.com/watch?v=VqDezTAuA70" target="_blank" rel="noopener">Ouvrir la vidéo sur YouTube</a>
@@ -212,30 +214,50 @@
 </section>
 
 <script>
-  const VIDEO_ID = 'VqDezTAuA70';
+  const CLIP_FILE = 'gay.mp4';     // fichier vidéo posé à côté de index.html, s'il existe
+  const VIDEO_ID = 'VqDezTAuA70';  // vidéo YouTube, utilisée tant que ce fichier n'existe pas
+
   const body = document.body;
+  const screen = document.getElementById('screen');
+  const clip = document.getElementById('clip');
   const frame = document.getElementById('player');
   const note = document.getElementById('note');
   const again = document.getElementById('again');
   const theme = document.querySelector('meta[name="theme-color"]');
-
-  // YouTube ne lit une vidéo intégrée que si la page est servie en http(s) :
-  // ouverte comme simple fichier, la page n'envoie pas l'en-tête Referer qu'il exige.
   const online = location.protocol === 'https:' || location.protocol === 'http:';
 
-  let player = null;    // lecteur piloté par l'API YouTube, dès qu'il est prêt
-  let wantPlay = false; // clic arrivé avant que le lecteur soit prêt
+  // D'où vient la vidéo :
+  // 'clip'    le fichier du site. La lecture part pendant le clic du visiteur, donc elle
+  //           démarre tout de suite avec le son, sur ordinateur comme sur téléphone.
+  // 'youtube' le lecteur YouTube intégré. Sur téléphone, le navigateur peut exiger un
+  //           toucher sur le lecteur lui-même avant de lancer une vidéo avec du son.
+  // 'none'    rien à lire : page ouverte comme fichier local, sans fichier vidéo à côté.
+  let source = null;    // pas encore décidé
+  let player = null;    // lecteur YouTube piloté par son API, dès qu'il est prêt
+  let wantPlay = false; // clic arrivé avant que la vidéo soit prête
 
-  if (online) {
-    // Le lecteur se charge dès l'ouverture de la page, pour démarrer sans attente au clic.
+  function useClip() {
+    if (source) return;
+    source = 'clip';
+    clip.hidden = false;
+  }
+
+  function useYouTube() {
+    if (source) return;
+    clip.hidden = true;
+    if (!online) {
+      // YouTube ne lit une vidéo intégrée que sur une page servie en http(s).
+      source = 'none';
+      document.getElementById('offline').hidden = false;
+      return;
+    }
+    source = 'youtube';
+    frame.hidden = false;
     const params = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', origin: location.origin });
     frame.src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?${params}`;
     const api = document.createElement('script');
     api.src = 'https://www.youtube.com/iframe_api';
     document.head.append(api);
-  } else {
-    frame.hidden = true;
-    document.getElementById('offline').hidden = false;
   }
 
   // Appelée par le script de l'API YouTube une fois chargé.
@@ -251,12 +273,37 @@
     });
   };
 
+  // Choix de la source dès l'ouverture : le fichier du site s'il existe, sinon YouTube.
+  clip.addEventListener('loadedmetadata', () => {
+    if (clip.videoWidth && clip.videoHeight) {
+      screen.style.setProperty('--ratio', (clip.videoWidth / clip.videoHeight).toFixed(4));
+    }
+    useClip();
+  });
+  clip.addEventListener('error', () => {
+    if (source === 'clip') source = null; // fichier présent mais illisible : on repasse sur YouTube
+    useYouTube();
+  });
+  clip.src = CLIP_FILE;
+  if (online) {
+    // Certains téléphones ne chargent aucune vidéo avant le premier toucher :
+    // on vérifie aussi directement si le fichier existe.
+    fetch(CLIP_FILE, { method: 'HEAD' }).then((response) => (response.ok ? useClip() : useYouTube()), () => {});
+  }
+
   function play() {
     wantPlay = true;
-    if (!player) return;
-    const state = player.getPlayerState();
-    if (state !== YT.PlayerState.UNSTARTED && state !== YT.PlayerState.CUED) player.seekTo(0, true);
-    player.playVideo();
+    if (source === 'youtube') {
+      if (!player) return;
+      const state = player.getPlayerState();
+      if (state !== YT.PlayerState.UNSTARTED && state !== YT.PlayerState.CUED) player.seekTo(0, true);
+      player.playVideo();
+    } else if (source !== 'none') {
+      // Fichier du site. Si le choix n'est pas encore fait, on tente quand même le fichier
+      // sans attendre : la lecture doit partir pendant le clic.
+      clip.currentTime = 0;
+      clip.play().catch(() => {});
+    }
   }
 
   function reveal() {
@@ -268,8 +315,11 @@
 
   function reset() {
     wantPlay = false;
-    if (player) player.pauseVideo();
-    else if (online) frame.src = frame.src; // sans l'API, recharger le lecteur coupe le son
+    clip.pause();
+    if (source === 'youtube') {
+      if (player) player.pauseVideo();
+      else frame.src = frame.src; // sans l'API, recharger le lecteur coupe le son
+    }
     body.dataset.state = 'question';
     theme.content = '#dde8ff';
     document.querySelector('#choices button').focus({ preventScroll: true });
@@ -280,6 +330,7 @@
     if (event.target.closest('button')) reveal();
   });
   document.getElementById('replay').addEventListener('click', play);
+  clip.addEventListener('click', play);
   again.addEventListener('click', reset);
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && body.dataset.state === 'answer') reset();
