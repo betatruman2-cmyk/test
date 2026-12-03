@@ -23,11 +23,10 @@
     --ink: #101b3f;
     --paper: #ffffff;
     --spot: #ffd84a;
-    --mist: #aebbe6;
+    --quiet: #5d688f;
     --pad: clamp(18px, 5vw, 48px);
   }
   * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
   body {
     margin: 0;
     min-height: 100vh;
@@ -38,13 +37,10 @@
     font-family: "Bricolage Grotesque", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color .45s ease;
+    transition: background-color .25s ease;
   }
-  /* La réponse éteint la lumière : le fond passe au bleu nuit et la vidéo prend la scène. */
-  body[data-state="answer"] { background: var(--ink); }
   button { font: inherit; cursor: pointer; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-  .stage :focus-visible { outline-color: var(--spot); }
 
   /* Les deux écrans occupent la même case et se remplacent. */
   .ask,
@@ -52,16 +48,16 @@
     grid-area: 1 / 1;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
     justify-items: center;
-    padding: var(--pad);
-    padding-bottom: max(var(--pad), env(safe-area-inset-bottom));
     text-align: center;
   }
 
   /* 1. La question */
   .ask {
+    align-content: center;
     gap: clamp(28px, 6vh, 60px);
+    padding: var(--pad);
+    padding-bottom: max(var(--pad), env(safe-area-inset-bottom));
     transition: opacity .25s ease, transform .25s ease;
   }
   h1 {
@@ -99,88 +95,88 @@
   }
   .choices button:active { transform: scale(.97); }
 
-  /* 2. La réponse */
-  .stage {
-    gap: clamp(14px, 2.6vh, 26px);
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity .25s ease, visibility 0s linear .25s;
-  }
+  /* 2. La réponse : le fond passe au blanc, le visage monte du bas de l'écran, le mot arrive. */
+  body[data-state="answer"] { background: var(--paper); }
   body[data-state="answer"] .ask {
     visibility: hidden;
     opacity: 0;
     transform: scale(.96);
     transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
   }
-  body[data-state="answer"] .stage { visibility: visible; opacity: 1; transition: opacity .35s ease .12s; }
+  .stage {
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: var(--pad) var(--pad) 0;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .2s ease, visibility 0s linear .2s;
+  }
+  body[data-state="answer"] .stage { visibility: visible; opacity: 1; transition: opacity .2s ease .08s; }
+  .top {
+    align-self: center;
+    display: grid;
+    justify-items: center;
+    gap: clamp(12px, 2.4vh, 22px);
+    padding-bottom: var(--pad);
+  }
   .recap {
     margin: 0;
-    color: var(--mist);
+    color: var(--quiet);
     font-size: clamp(1rem, 2.6vw, 1.3rem);
     font-weight: 600;
     letter-spacing: -0.01em;
   }
-  .screen {
-    --ratio: 1.3333; /* largeur / hauteur de la vidéo ; recalculé tout seul pour le fichier du site */
-    position: relative;
-    width: min(100%, 880px, (100vh - 230px) * var(--ratio));
-    width: min(100%, 880px, (100dvh - 230px) * var(--ratio));
-    aspect-ratio: var(--ratio);
-    border-radius: clamp(14px, 2.6vw, 26px);
-    overflow: hidden;
-    background: #000;
-    box-shadow: 0 40px 90px -40px #000;
-    transform: scale(.94);
-    transition: transform .5s cubic-bezier(.16, 1, .3, 1) .1s;
-  }
-  body[data-state="answer"] .screen { transform: none; }
-  .screen iframe,
-  .screen video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .screen video { object-fit: cover; cursor: pointer; }
-  .offline {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: 18px;
-    padding: 8%;
-    color: var(--paper);
-    font-size: clamp(1rem, 2.4vw, 1.2rem);
-    line-height: 1.35;
-  }
-  .offline p { margin: 0; max-width: 26em; }
-  .note { margin: 0; color: var(--mist); font-size: .95rem; }
-  .note a { color: var(--paper); text-underline-offset: .2em; }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .actions button,
-  .offline a {
+  .again {
     padding: .7em 1.3em;
-    border: 1.5px solid rgba(255, 255, 255, .3);
+    border: 1.5px solid rgba(16, 27, 63, .3);
     border-radius: 999px;
     background: transparent;
-    color: var(--paper);
+    color: var(--ink);
     font-size: clamp(.95rem, 2.4vw, 1.1rem);
     font-weight: 600;
-    text-decoration: none;
     transition: background-color .15s ease, border-color .15s ease, color .15s ease;
   }
   @media (hover: hover) {
-    .actions button:hover,
-    .offline a:hover { background: var(--spot); border-color: var(--spot); color: var(--ink); }
+    .again:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   }
+  /* Même composition que le mème : le visage en bas à gauche, le mot en haut à droite. */
+  .meme {
+    position: relative;
+    width: min(100%, 640px, (100vh - 190px) * 1.381);
+    width: min(100%, 640px, (100dvh - 190px) * 1.381);
+    aspect-ratio: 471 / 341;
+    container-type: inline-size;
+  }
+  .face { position: absolute; left: 0; bottom: 0; display: block; width: 84.3%; height: auto; }
+  .word {
+    position: absolute;
+    top: -.2em;
+    right: .6cqw;
+    z-index: 1; /* passe devant le fond blanc de l'image */
+    margin: 0;
+    font-size: 16cqw;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  body[data-state="answer"] .face { animation: rise .5s cubic-bezier(.16, 1, .3, 1) both; }
+  body[data-state="answer"] .word { animation: pop .3s .22s cubic-bezier(.2, .9, .3, 1.5) both; }
+  @keyframes rise { from { transform: translateY(102%); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.6); } }
 
-  /* Téléphone à l'horizontale : toute la hauteur pour la vidéo. */
+  /* Téléphone à l'horizontale : toute la hauteur pour l'image. */
   @media (max-height: 480px) {
     :root { --pad: 14px; }
     .recap { display: none; }
-    .screen { width: min(100%, (100vh - 108px) * var(--ratio)); width: min(100%, (100dvh - 108px) * var(--ratio)); }
+    .meme { width: min(100%, (100vh - 84px) * 1.381); width: min(100%, (100dvh - 84px) * 1.381); }
     .ask { gap: 22px; }
     h1 { font-size: clamp(1.8rem, 9vh, 3rem); max-width: none; }
     .choices button { padding: .7em .6em; }
   }
   @media (prefers-reduced-motion: reduce) {
-    body, .ask, .stage, .screen, .choices button { transition: none !important; }
+    body, .ask, .stage, .choices button { transition: none !important; }
+    body[data-state="answer"] .face,
+    body[data-state="answer"] .word { animation: none; }
   }
 </style>
 </head>
@@ -195,132 +191,33 @@
 </main>
 
 <section class="stage" aria-label="Réponse">
-  <p class="recap">Est-ce que tu es gay ou <span class="nowrap">hétéro<span class="mark">?</span></span></p>
-  <div class="screen" id="screen">
-    <video id="clip" playsinline preload="auto" aria-label="Karine Le Marchand « Gay »" hidden></video>
-    <iframe id="player" title="Karine Le Marchand « Gay »"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
-    <div class="offline" id="offline" hidden>
-      <p>La vidéo se lit seulement sur le site en ligne, pas depuis un fichier ouvert sur l'ordinateur.</p>
-      <a href="https://www.youtube.com/watch?v=VqDezTAuA70" target="_blank" rel="noopener">Ouvrir la vidéo sur YouTube</a>
-    </div>
+  <div class="top">
+    <p class="recap">Est-ce que tu es gay ou <span class="nowrap">hétéro<span class="mark">?</span></span></p>
+    <button type="button" class="again" id="again">Reposer la question</button>
   </div>
-  <p class="note" id="note" hidden>La vidéo ne se charge pas ici. <a href="https://www.youtube.com/watch?v=VqDezTAuA70" target="_blank" rel="noopener">L'ouvrir sur YouTube</a></p>
-  <div class="actions">
-    <button type="button" id="replay">Rejouer</button>
-    <button type="button" id="again">Reposer la question</button>
+  <div class="meme">
+    <p class="word" id="word" role="status"></p>
+    <!-- L'image est écrite dans la page elle-même : elle s'affiche même si index.html est seul. -->
+    <img class="face" src="data:image/webp;base64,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" width="397" height="316" alt="Karine Le Marchand">
   </div>
 </section>
 
 <script>
-  const CLIP_FILE = 'gay.mp4';     // fichier vidéo posé à côté de index.html, s'il existe
-  const VIDEO_ID = 'VqDezTAuA70';  // vidéo YouTube, utilisée tant que ce fichier n'existe pas
-
   const body = document.body;
-  const screen = document.getElementById('screen');
-  const clip = document.getElementById('clip');
-  const frame = document.getElementById('player');
-  const note = document.getElementById('note');
+  const word = document.getElementById('word');
   const again = document.getElementById('again');
   const theme = document.querySelector('meta[name="theme-color"]');
-  const online = location.protocol === 'https:' || location.protocol === 'http:';
-
-  // D'où vient la vidéo :
-  // 'clip'    le fichier du site. La lecture part pendant le clic du visiteur, donc elle
-  //           démarre tout de suite avec le son, sur ordinateur comme sur téléphone.
-  // 'youtube' le lecteur YouTube intégré. Sur téléphone, le navigateur peut exiger un
-  //           toucher sur le lecteur lui-même avant de lancer une vidéo avec du son.
-  // 'none'    rien à lire : page ouverte comme fichier local, sans fichier vidéo à côté.
-  let source = null;    // pas encore décidé
-  let player = null;    // lecteur YouTube piloté par son API, dès qu'il est prêt
-  let wantPlay = false; // clic arrivé avant que la vidéo soit prête
-
-  function useClip() {
-    if (source) return;
-    source = 'clip';
-    clip.hidden = false;
-  }
-
-  function useYouTube() {
-    if (source) return;
-    clip.hidden = true;
-    if (!online) {
-      // YouTube ne lit une vidéo intégrée que sur une page servie en http(s).
-      source = 'none';
-      document.getElementById('offline').hidden = false;
-      return;
-    }
-    source = 'youtube';
-    frame.hidden = false;
-    const params = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', origin: location.origin });
-    frame.src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?${params}`;
-    const api = document.createElement('script');
-    api.src = 'https://www.youtube.com/iframe_api';
-    document.head.append(api);
-  }
-
-  // Appelée par le script de l'API YouTube une fois chargé.
-  window.onYouTubeIframeAPIReady = () => {
-    new YT.Player(frame, {
-      events: {
-        onReady: (event) => {
-          player = event.target;
-          if (wantPlay) play();
-        },
-        onError: () => { note.hidden = false; },
-      },
-    });
-  };
-
-  // Choix de la source dès l'ouverture : le fichier du site s'il existe, sinon YouTube.
-  clip.addEventListener('loadedmetadata', () => {
-    if (clip.videoWidth && clip.videoHeight) {
-      screen.style.setProperty('--ratio', (clip.videoWidth / clip.videoHeight).toFixed(4));
-    }
-    useClip();
-  });
-  clip.addEventListener('error', () => {
-    if (source === 'clip') source = null; // fichier présent mais illisible : on repasse sur YouTube
-    useYouTube();
-  });
-  clip.src = CLIP_FILE;
-  if (online) {
-    // Certains téléphones ne chargent aucune vidéo avant le premier toucher :
-    // on vérifie aussi directement si le fichier existe.
-    fetch(CLIP_FILE, { method: 'HEAD' }).then((response) => (response.ok ? useClip() : useYouTube()), () => {});
-  }
-
-  function play() {
-    wantPlay = true;
-    if (source === 'youtube') {
-      if (!player) return;
-      const state = player.getPlayerState();
-      if (state !== YT.PlayerState.UNSTARTED && state !== YT.PlayerState.CUED) player.seekTo(0, true);
-      player.playVideo();
-    } else if (source !== 'none') {
-      // Fichier du site. Si le choix n'est pas encore fait, on tente quand même le fichier
-      // sans attendre : la lecture doit partir pendant le clic.
-      clip.currentTime = 0;
-      clip.play().catch(() => {});
-    }
-  }
 
   function reveal() {
     body.dataset.state = 'answer';
-    theme.content = '#101b3f';
-    play();
+    word.textContent = 'gay.';
+    theme.content = '#ffffff';
     again.focus({ preventScroll: true });
   }
 
   function reset() {
-    wantPlay = false;
-    clip.pause();
-    if (source === 'youtube') {
-      if (player) player.pauseVideo();
-      else frame.src = frame.src; // sans l'API, recharger le lecteur coupe le son
-    }
     body.dataset.state = 'question';
+    word.textContent = '';
     theme.content = '#dde8ff';
     document.querySelector('#choices button').focus({ preventScroll: true });
   }
@@ -329,8 +226,6 @@
   document.getElementById('choices').addEventListener('click', (event) => {
     if (event.target.closest('button')) reveal();
   });
-  document.getElementById('replay').addEventListener('click', play);
-  clip.addEventListener('click', play);
   again.addEventListener('click', reset);
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && body.dataset.state === 'answer') reset();
