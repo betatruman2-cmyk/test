@@ -1,205 +1,288 @@
 <!doctype html>
-<html lang="fr" data-state="question">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gay ou hétéro ?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Une question pour toi</title>
+<meta name="description" content="Réponds honnêtement.">
+<meta property="og:title" content="Une question pour toi">
+<meta property="og:description" content="Réponds honnêtement.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#dde8ff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23101b3f'/%3E%3Ctext x='32' y='46' font-family='Arial,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23ffd84a'%3E?%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.youtube.com">
 <style>
+  @font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("bricolage-grotesque.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+  }
   :root {
     color-scheme: light;
+    --sky: #dde8ff;
+    --ink: #101b3f;
     --paper: #ffffff;
-    --ink: #000000;
-    --quiet: #6f6f6f;
-    --focus: #2f5bff;
-    --edge: clamp(20px, 8vw, 120px);
-    --meme: min(100vw - 28px, 62vh, 640px);
+    --spot: #ffd84a;
+    --mist: #aebbe6;
+    --pad: clamp(18px, 5vw, 48px);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body {
     margin: 0;
     min-height: 100vh;
-    overflow: hidden;
-    background: var(--paper);
+    min-height: 100dvh;
+    display: grid;
+    background: var(--sky);
     color: var(--ink);
-    font-family: "ITC Avant Garde Gothic", "Century Gothic", "URW Gothic", "Avenir Next", Avenir, Futura, Jost, Poppins, system-ui, sans-serif;
+    font-family: "Bricolage Grotesque", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .45s ease;
   }
-  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  /* La réponse éteint la lumière : le fond passe au bleu nuit et la vidéo prend la scène. */
+  body[data-state="answer"] { background: var(--ink); }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .stage :focus-visible { outline-color: var(--spot); }
 
-  /* La question, en haut à gauche : le bas de l'écran reste vide jusqu'à la réponse. */
-  main { padding: clamp(28px, 11vh, 120px) var(--edge) 0; }
+  /* Les deux écrans occupent la même case et se remplacent. */
+  .ask,
+  .stage {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    padding: var(--pad);
+    padding-bottom: max(var(--pad), env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  /* 1. La question */
+  .ask {
+    gap: clamp(28px, 6vh, 60px);
+    transition: opacity .25s ease, transform .25s ease;
+  }
   h1 {
     margin: 0;
-    max-width: 17ch;
-    font-size: clamp(2.2rem, min(7.2vw, 11vh), 5.4rem);
-    font-weight: 400;
-    line-height: 1.05;
+    max-width: 11em;
+    font-size: clamp(2.1rem, 10vw, 6.25rem);
+    font-weight: 800;
+    line-height: .98;
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
-  /* Point d'interrogation dans une police au dessin classique, en gras, identique sur toutes les machines. */
-  .mark {
-    font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
-    font-weight: 700;
-    letter-spacing: 0;
-  }
+  .nowrap { white-space: nowrap; }
+  .mark { margin-left: .14em; }
   .choices {
     display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-top: clamp(28px, 5vh, 52px);
+    gap: clamp(10px, 3vw, 18px);
+    width: min(100%, 34rem);
   }
   .choices button {
-    flex: 1 1 6.5em;
-    max-width: 9em;
-    padding: .7em 1em;
-    border: 3px solid var(--ink);
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 1em .6em;
+    border: 0;
     border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: clamp(1.2rem, 5.5vw, 1.9rem);
-    cursor: pointer;
-    transition: background-color .15s, color .15s;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: clamp(1.3rem, 5.4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: 0 18px 30px -18px rgba(16, 27, 63, .7);
+    transition: transform .15s ease, background-color .15s ease, color .15s ease;
   }
-  .choices button:hover,
-  .choices button:focus-visible { background: var(--ink); color: var(--paper); }
-  .again {
-    margin-top: clamp(24px, 4.5vh, 44px);
-    padding: .4em 0;
-    border: 0;
-    background: none;
-    color: var(--quiet);
-    font: inherit;
-    font-size: clamp(1rem, 2vw, 1.15rem);
-    text-decoration: underline;
-    text-underline-offset: .25em;
-    cursor: pointer;
+  @media (hover: hover) {
+    .choices button:hover { background: var(--spot); color: var(--ink); transform: translateY(-3px); }
   }
-  .again:hover { color: var(--ink); }
+  .choices button:active { transform: scale(.97); }
 
-  /* La réponse : même composition que le mème, le visage en bas, le mot en haut à droite. */
-  .meme {
-    position: fixed;
-    right: min(var(--edge), (100vw - var(--meme)) / 2);
-    bottom: 0;
-    width: var(--meme);
-    aspect-ratio: 471 / 341;
-    container-type: inline-size;
+  /* 2. La réponse */
+  .stage {
+    gap: clamp(14px, 2.6vh, 26px);
     visibility: hidden;
+    opacity: 0;
+    transition: opacity .25s ease, visibility 0s linear .25s;
   }
-  [data-state="answer"] .meme { visibility: visible; }
-  .face {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 84.3%;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
+  body[data-state="answer"] .ask {
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(.96);
+    transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
   }
-  .face:focus-visible { outline-offset: -3px; }
-  .face img { display: block; width: 100%; height: auto; }
-  .word {
-    position: absolute;
-    top: -.2em;
-    right: .6cqw;
-    z-index: 1; /* passe devant le fond blanc de l'image */
-    pointer-events: none;
+  body[data-state="answer"] .stage { visibility: visible; opacity: 1; transition: opacity .35s ease .12s; }
+  .recap {
     margin: 0;
-    font-size: 16cqw;
-    line-height: 1;
+    color: var(--mist);
+    font-size: clamp(1rem, 2.6vw, 1.3rem);
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
-  [data-state="answer"] .face { animation: rise .45s cubic-bezier(.16, 1, .3, 1) both; }
-  [data-state="answer"] .word { animation: pop .3s .2s cubic-bezier(.2, .9, .3, 1.5) both; }
-  @keyframes rise { from { transform: translateY(102%); } }
-  @keyframes pop { from { opacity: 0; transform: scale(.6); } }
+  .screen {
+    position: relative;
+    width: min(100%, 880px, (100vh - 230px) * 4 / 3);
+    width: min(100%, 880px, (100dvh - 230px) * 4 / 3);
+    aspect-ratio: 4 / 3;
+    border-radius: clamp(14px, 2.6vw, 26px);
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 40px 90px -40px #000;
+    transform: scale(.94);
+    transition: transform .5s cubic-bezier(.16, 1, .3, 1) .1s;
+  }
+  body[data-state="answer"] .screen { transform: none; }
+  .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .offline {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 18px;
+    padding: 8%;
+    color: var(--paper);
+    font-size: clamp(1rem, 2.4vw, 1.2rem);
+    line-height: 1.35;
+  }
+  .offline p { margin: 0; max-width: 26em; }
+  .note { margin: 0; color: var(--mist); font-size: .95rem; }
+  .note a { color: var(--paper); text-underline-offset: .2em; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .actions button,
+  .offline a {
+    padding: .7em 1.3em;
+    border: 1.5px solid rgba(255, 255, 255, .3);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--paper);
+    font-size: clamp(.95rem, 2.4vw, 1.1rem);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  @media (hover: hover) {
+    .actions button:hover,
+    .offline a:hover { background: var(--spot); border-color: var(--spot); color: var(--ink); }
+  }
+
+  /* Téléphone à l'horizontale : toute la hauteur pour la vidéo. */
+  @media (max-height: 480px) {
+    :root { --pad: 14px; }
+    .recap { display: none; }
+    .screen { width: min(100%, (100vh - 108px) * 4 / 3); width: min(100%, (100dvh - 108px) * 4 / 3); }
+    .ask { gap: 22px; }
+    h1 { font-size: clamp(1.8rem, 9vh, 3rem); max-width: none; }
+    .choices button { padding: .7em .6em; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    [data-state="answer"] .face,
-    [data-state="answer"] .word { animation: none; }
+    body, .ask, .stage, .screen, .choices button { transition: none !important; }
   }
 </style>
 </head>
-<body>
-<main>
-  <h1>Est-ce que tu es gay ou hétéro&#8239;<span class="mark">?</span></h1>
+<body data-state="question">
+
+<main class="ask">
+  <h1>Est-ce que tu es gay ou <span class="nowrap">hétéro<span class="mark">?</span></span></h1>
   <div class="choices" id="choices">
     <button type="button">Gay</button>
     <button type="button">Hétéro</button>
   </div>
-  <button type="button" class="again" id="again" hidden>Reposer la question</button>
 </main>
 
-<div class="meme">
-  <p class="word" id="word" role="status"></p>
-  <button type="button" class="face" id="face" aria-label="Réécouter le son">
-    <img src="karine.webp" width="397" height="316" alt="Karine Le Marchand">
-  </button>
-</div>
+<section class="stage" aria-label="Réponse">
+  <p class="recap">Est-ce que tu es gay ou <span class="nowrap">hétéro<span class="mark">?</span></span></p>
+  <div class="screen">
+    <iframe id="player" title="Karine Le Marchand « Gay »"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="offline" id="offline" hidden>
+      <p>La vidéo se lit seulement sur le site en ligne, pas depuis un fichier ouvert sur l'ordinateur.</p>
+      <a href="https://www.youtube.com/watch?v=VqDezTAuA70" target="_blank" rel="noopener">Ouvrir la vidéo sur YouTube</a>
+    </div>
+  </div>
+  <p class="note" id="note" hidden>La vidéo ne se charge pas ici. <a href="https://www.youtube.com/watch?v=VqDezTAuA70" target="_blank" rel="noopener">L'ouvrir sur YouTube</a></p>
+  <div class="actions">
+    <button type="button" id="replay">Rejouer</button>
+    <button type="button" id="again">Reposer la question</button>
+  </div>
+</section>
 
 <script>
-  const root = document.documentElement;
-  const choices = document.getElementById('choices');
+  const VIDEO_ID = 'VqDezTAuA70';
+  const body = document.body;
+  const frame = document.getElementById('player');
+  const note = document.getElementById('note');
   const again = document.getElementById('again');
-  const word = document.getElementById('word');
+  const theme = document.querySelector('meta[name="theme-color"]');
 
-  // Son du mème : premier fichier trouvé à côté de index.html.
-  // Sans fichier, la voix de synthèse du navigateur prononce le mot.
-  const clipFiles = ['gay.mp3', 'gay.m4a', 'gay.ogg', 'gay.wav'];
-  const clip = new Audio(clipFiles[0]);
-  let clipIndex = 0;
+  // YouTube ne lit une vidéo intégrée que si la page est servie en http(s) :
+  // ouverte comme simple fichier, la page n'envoie pas l'en-tête Referer qu'il exige.
+  const online = location.protocol === 'https:' || location.protocol === 'http:';
 
-  function speak() {
-    if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance('gay');
-    utterance.lang = 'fr-FR';
-    speechSynthesis.speak(utterance);
+  let player = null;    // lecteur piloté par l'API YouTube, dès qu'il est prêt
+  let wantPlay = false; // clic arrivé avant que le lecteur soit prêt
+
+  if (online) {
+    // Le lecteur se charge dès l'ouverture de la page, pour démarrer sans attente au clic.
+    const params = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', origin: location.origin });
+    frame.src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?${params}`;
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    document.head.append(api);
+  } else {
+    frame.hidden = true;
+    document.getElementById('offline').hidden = false;
   }
 
-  function say() {
-    const tried = clipIndex;
-    if (tried >= clipFiles.length) return speak();
-    clip.currentTime = 0;
-    clip.play().catch((error) => {
-      // Fichier absent ou illisible : on essaie le suivant. Un autre appel a pu le faire avant nous.
-      if (error.name !== 'NotSupportedError' || clipIndex !== tried) return;
-      clipIndex += 1;
-      if (clipIndex < clipFiles.length) clip.src = clipFiles[clipIndex];
-      say();
+  // Appelée par le script de l'API YouTube une fois chargé.
+  window.onYouTubeIframeAPIReady = () => {
+    new YT.Player(frame, {
+      events: {
+        onReady: (event) => {
+          player = event.target;
+          if (wantPlay) play();
+        },
+        onError: () => { note.hidden = false; },
+      },
     });
+  };
+
+  function play() {
+    wantPlay = true;
+    if (!player) return;
+    const state = player.getPlayerState();
+    if (state !== YT.PlayerState.UNSTARTED && state !== YT.PlayerState.CUED) player.seekTo(0, true);
+    player.playVideo();
   }
 
   function reveal() {
-    root.dataset.state = 'answer';
-    word.textContent = 'gay.';
-    choices.hidden = true;
-    again.hidden = false;
+    body.dataset.state = 'answer';
+    theme.content = '#101b3f';
+    play();
     again.focus({ preventScroll: true });
-    say();
   }
 
   function reset() {
-    root.dataset.state = 'question';
-    word.textContent = '';
-    clip.pause();
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
-    again.hidden = true;
-    choices.hidden = false;
-    choices.querySelector('button').focus({ preventScroll: true });
+    wantPlay = false;
+    if (player) player.pauseVideo();
+    else if (online) frame.src = frame.src; // sans l'API, recharger le lecteur coupe le son
+    body.dataset.state = 'question';
+    theme.content = '#dde8ff';
+    document.querySelector('#choices button').focus({ preventScroll: true });
   }
 
   // Les deux boutons mènent à la même réponse.
-  choices.addEventListener('click', (event) => {
+  document.getElementById('choices').addEventListener('click', (event) => {
     if (event.target.closest('button')) reveal();
   });
+  document.getElementById('replay').addEventListener('click', play);
   again.addEventListener('click', reset);
-  document.getElementById('face').addEventListener('click', say);
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && root.dataset.state === 'answer') reset();
+    if (event.key === 'Escape' && body.dataset.state === 'answer') reset();
   });
 </script>
 </body>

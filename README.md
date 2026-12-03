@@ -1,9 +1,12 @@
 # test
 
-**Gay ou hétéro ?** Une question, deux boutons, une seule réponse.
+Une page, une question : « Est-ce que tu es gay ou hétéro ? ». Deux boutons, une seule réponse : la vidéo YouTube [Karine Le Marchand « Gay »](https://www.youtube.com/watch?v=VqDezTAuA70).
 
-Utilisation : ouvrir `index.html` dans un navigateur. `karine.webp` doit rester dans le même dossier.
+## Fichiers
 
-## Son
+- `index.html` : la page (HTML, CSS et JavaScript dans un seul fichier).
+- `bricolage-grotesque.woff2` : la police Bricolage Grotesque, sous licence libre (`bricolage-grotesque-OFL.txt`).
 
-Déposer le son du mème à la racine du dépôt, sous le nom `gay.mp3` (`gay.m4a`, `gay.ogg` et `gay.wav` sont aussi reconnus). Sans ce fichier, la voix de synthèse du navigateur prononce le mot.
+## Mise en ligne
+
+La page doit être servie en ligne (GitHub Pages, par exemple) : YouTube refuse de lire une vidéo intégrée dans une page ouverte comme simple fichier sur l'ordinateur. Dans ce cas, la page affiche à la place un lien vers la vidéo.
