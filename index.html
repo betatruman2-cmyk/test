@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fois deux</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f2f4f6;
+    --surface: #ffffff;
+    --text: #1c232c;
+    --muted: #6d7682;
+    --line: #e1e5ea;
+    --accent: #2b6d68;
+    --accent-soft: #e4f0ee;
+    --danger: #b4443c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121519;
+      --surface: #1a1e24;
+      --text: #e5e8ec;
+      --muted: #8b939e;
+      --line: #2a3038;
+      --accent: #74c2b9;
+      --accent-soft: #1d302e;
+      --danger: #e0786f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 64px 20px;
+    display: flex;
+    justify-content: center;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { width: 100%; max-width: 760px; }
+  h1 { margin: 0 0 6px; font-size: 1.75rem; font-weight: 650; letter-spacing: -0.02em; }
+  .intro { margin: 0 0 28px; color: var(--muted); }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 6px 20px 18px;
+  }
+  .head, .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 64px 32px;
+    grid-template-areas: "in out kind del";
+    gap: 12px;
+    align-items: center;
+  }
+  .head {
+    padding: 14px 0 10px;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .row { padding: 10px 0; border-top: 1px solid var(--line); }
+  .row input { grid-area: in; }
+  .row output { grid-area: out; }
+  .row .kind { grid-area: kind; }
+  .row .remove { grid-area: del; }
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder { color: var(--muted); }
+  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  output {
+    display: block;
+    min-height: 46px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    font-variant-numeric: tabular-nums;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  output:empty::before { content: "—"; color: var(--muted); }
+  .kind { font-size: .8rem; color: var(--muted); }
+  .remove {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .remove:hover, .remove:focus-visible { color: var(--danger); background: var(--bg); outline: none; }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .add {
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .add:hover, .add:focus-visible { border-color: var(--accent); outline: none; }
+  .hint { font-size: .85rem; color: var(--muted); }
+  @media (max-width: 600px) {
+    body { padding: 32px 14px; }
+    .head, .hint { display: none; }
+    .panel { padding-top: 10px; }
+    .row:first-child { border-top: 0; }
+    .row {
+      grid-template-columns: minmax(0, 1fr) 32px;
+      grid-template-areas: "in del" "out out" "kind kind";
+      gap: 8px;
+    }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fois deux</h1>
+  <p class="intro">Chaque entrée est multipliée par deux : un nombre est doublé, un texte est répété.</p>
+  <section class="panel">
+    <div class="head" aria-hidden="true"><span>Entrée</span><span>Résultat</span></div>
+    <div id="list"></div>
+    <div class="actions">
+      <button type="button" class="add" id="add">+ Ajouter une entrée</button>
+      <span class="hint">Touche Entrée : ligne suivante</span>
+    </div>
+  </section>
+</main>
+<script>
+  // Nombre : signe facultatif, milliers séparés par des espaces facultatifs, virgule ou point décimal.
+  const NUMBER = /^([+-]?)(\d{1,3}(?:[   ]\d{3})+|\d*)(?:([.,])(\d*))?$/;
+  const SPACE = /[   ]/;
+
+  function double(raw) {
+    const value = raw.trim();
+    if (value === '') return { text: '', kind: '' };
+
+    const m = value.match(NUMBER);
+    if (m && (m[2] !== '' || m[4])) {
+      const [, sign, intRaw, sep, frac = ''] = m;
+      // Calcul exact en entiers (BigInt) : aucune erreur d'arrondi, quelle que soit la taille du nombre.
+      const digits = (intRaw.replace(/\D/g, '') || '0') + frac;
+      const product = (BigInt(digits) * 2n).toString().padStart(frac.length + 1, '0');
+      let intOut = product.slice(0, product.length - frac.length).replace(/^0+(?=\d)/, '');
+      const fracOut = product.slice(product.length - frac.length).replace(/0+$/, '');
+      const group = intRaw.match(SPACE);
+      if (group) intOut = intOut.replace(/\B(?=(\d{3})+(?!\d))/g, group[0]);
+      const negative = sign === '-' && /[1-9]/.test(intOut + fracOut);
+      return { text: (negative ? '-' : '') + intOut + (fracOut ? sep + fracOut : ''), kind: 'nombre' };
+    }
+
+    return { text: raw + raw, kind: 'texte' };
+  }
+
+  const list = document.getElementById('list');
+
+  function addRow(value = '', focus = false) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<input type="text" aria-label="Entrée" placeholder="Nombre ou texte" autocomplete="off" spellcheck="false">' +
+      '<output aria-live="polite"></output>' +
+      '<span class="kind"></span>' +
+      '<button type="button" class="remove" aria-label="Supprimer cette entrée" title="Supprimer">×</button>';
+
+    const input = row.querySelector('input');
+    const output = row.querySelector('output');
+    const kind = row.querySelector('.kind');
+    const update = () => {
+      const result = double(input.value);
+      output.textContent = result.text;
+      kind.textContent = result.kind;
+    };
+
+    input.value = value;
+    input.addEventListener('input', update);
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      const next = row.nextElementSibling;
+      if (next) next.querySelector('input').focus();
+      else addRow('', true);
+    });
+
+    row.querySelector('.remove').addEventListener('click', () => {
+      const neighbour = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      if (neighbour) neighbour.querySelector('input').focus();
+      else addRow('', true);
+    });
+
+    list.appendChild(row);
+    update();
+    if (focus) input.focus();
+  }
+
+  document.getElementById('add').addEventListener('click', () => addRow('', true));
+  ['21', '3,5', 'Bonjour'].forEach((value) => addRow(value));
+</script>
+</body>
+</html>
